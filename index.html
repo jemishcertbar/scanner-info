@@ -1,1048 +1,203 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Exopsis Research Scanner | Information & Opt-Out</title>
-  <meta name="description" content="Technical information, traffic identification guidelines, safety architecture, and permanent opt-out instructions for the Exopsis Network Research Scanner operated by Jemish Certbar.">
-  <meta name="author" content="Jemish Certbar">
-  <meta name="robots" content="index, follow">
-
-  <script>
-    // Initialize theme immediately to prevent screen flash
-    (function() {
-      const savedTheme = localStorage.getItem('exopsis-theme');
-      if (savedTheme) {
-        document.documentElement.setAttribute('data-theme', savedTheme);
-      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        document.documentElement.setAttribute('data-theme', 'dark');
-      } else {
-        document.documentElement.setAttribute('data-theme', 'light');
-      }
-    })();
-  </script>
-
-  <style>
-    :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-subtle: #f1f5f9;
-      --border: #e2e8f0;
-      --border-subtle: #cbd5e1;
-      --text: #0f172a;
-      --text-muted: #475569;
-      --text-light: #64748b;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-surface: #eff6ff;
-      --success: #15803d;
-      --success-surface: #f0fdf4;
-      --danger: #b91c1c;
-      --danger-surface: #fef2f2;
-      --warning: #b45309;
-      --warning-surface: #fffbeb;
-      --code-bg: #f8fafc;
-      --code-border: #e2e8f0;
-      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-      --radius: 10px;
-      --radius-sm: 6px;
-      --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    }
-
-    [data-theme="dark"] {
-      --bg: #0b0f17;
-      --surface: #131b26;
-      --surface-subtle: #1a2332;
-      --border: #263346;
-      --border-subtle: #33445c;
-      --text: #f1f5f9;
-      --text-muted: #94a3b8;
-      --text-light: #64748b;
-      --primary: #3b82f6;
-      --primary-hover: #60a5fa;
-      --primary-surface: rgba(59, 130, 246, 0.12);
-      --success: #22c55e;
-      --success-surface: rgba(34, 197, 94, 0.12);
-      --danger: #ef4444;
-      --danger-surface: rgba(239, 68, 68, 0.12);
-      --warning: #f59e0b;
-      --warning-surface: rgba(245, 158, 11, 0.12);
-      --code-bg: #0e1520;
-      --code-border: #263346;
-      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-      --shadow-md: 0 4px 8px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font);
-      font-size: 16px;
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
-
-    /* Top Navigation Bar */
-    header.top-bar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(8px);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .top-container {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 12px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: var(--text);
-      font-weight: 700;
-      font-size: 1.05rem;
-    }
-
-    .brand-logo {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      background: linear-gradient(135deg, var(--primary), #8b5cf6);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .controls {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      background: var(--success-surface);
-      color: var(--success);
-      border: 1px solid currentColor;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
-    }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: currentColor;
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.4; }
-    }
-
-    /* Dark Mode Toggle Button */
-    .theme-toggle {
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      color: var(--text);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: var(--radius-sm);
-      font-size: 0.85rem;
-      font-weight: 500;
-      font-family: inherit;
-      transition: all 0.2s ease;
-    }
-
-    .theme-toggle:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    .theme-toggle svg {
-      width: 16px;
-      height: 16px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    /* Main Container */
-    main {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 36px 20px 80px;
-    }
-
-    /* Hero Section */
-    .hero {
-      margin-bottom: 28px;
-    }
-
-    .hero-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .tag {
-      background: var(--primary-surface);
-      color: var(--primary);
-      border: 1px solid var(--border-subtle);
-      border-radius: 4px;
-      padding: 2px 8px;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-
-    h1 {
-      font-size: 2.15rem;
-      line-height: 1.25;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-bottom: 12px;
-      color: var(--text);
-    }
-
-    .lead {
-      font-size: 1.1rem;
-      line-height: 1.6;
-      color: var(--text-muted);
-      margin-bottom: 20px;
-    }
-
-    /* Card Panels */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-sm);
-      padding: 24px;
-      margin-bottom: 24px;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .card:hover {
-      box-shadow: var(--shadow-md);
-    }
-
-    h2 {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--text);
-    }
-
-    h2 .icon {
-      color: var(--primary);
-      display: inline-flex;
-    }
-
-    h3 {
-      font-size: 1.05rem;
-      font-weight: 600;
-      margin: 18px 0 8px;
-      color: var(--text);
-    }
-
-    p {
-      margin-bottom: 12px;
-      color: var(--text-muted);
-    }
-
-    p:last-child {
-      margin-bottom: 0;
-    }
-
-    ul, ol {
-      margin: 8px 0 14px 22px;
-      color: var(--text-muted);
-    }
-
-    li {
-      margin-bottom: 6px;
-    }
-
-    strong {
-      color: var(--text);
-    }
-
-    a {
-      color: var(--primary);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      transition: color 0.15s ease;
-    }
-
-    a:hover {
-      color: var(--primary-hover);
-    }
-
-    code {
-      font-family: var(--font-mono);
-      font-size: 0.88em;
-      background: var(--code-bg);
-      border: 1px solid var(--code-border);
-      border-radius: 4px;
-      padding: 2px 6px;
-      color: var(--text);
-      word-break: break-all;
-    }
-
-    /* Grid Layouts */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 16px;
-      margin-top: 14px;
-    }
-
-    .feature-box {
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 16px 18px;
-      background: var(--surface-subtle);
-    }
-
-    .feature-box.positive {
-      border-left: 4px solid var(--success);
-    }
-
-    .feature-box.negative {
-      border-left: 4px solid var(--danger);
-    }
-
-    .feature-box h4 {
-      font-size: 0.98rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .feature-box.positive h4 { color: var(--success); }
-    .feature-box.negative h4 { color: var(--danger); }
-
-    .feature-box ul {
-      margin: 0;
-      padding-left: 18px;
-      font-size: 0.94rem;
-    }
-
-    .feature-box li {
-      margin-bottom: 5px;
-    }
-
-    /* Tables */
-    .table-responsive {
-      width: 100%;
-      overflow-x: auto;
-      margin: 14px 0;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 0.94rem;
-    }
-
-    th, td {
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-
-    th {
-      background: var(--surface-subtle);
-      color: var(--text);
-      font-weight: 600;
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    tr:hover td {
-      background: var(--surface-subtle);
-    }
-
-    td.key {
-      font-weight: 600;
-      color: var(--text);
-      width: 32%;
-      min-width: 150px;
-    }
-
-    /* Callout Boxes */
-    .callout {
-      border-radius: var(--radius-sm);
-      padding: 16px 18px;
-      margin: 16px 0;
-      display: flex;
-      gap: 14px;
-      font-size: 0.95rem;
-    }
-
-    .callout-info {
-      background: var(--primary-surface);
-      border: 1px solid var(--primary);
-      color: var(--text);
-    }
-
-    .callout-warning {
-      background: var(--warning-surface);
-      border: 1px solid var(--warning);
-      color: var(--text);
-    }
-
-    .callout-icon {
-      flex-shrink: 0;
-      width: 22px;
-      height: 22px;
-      margin-top: 2px;
-    }
-
-    /* Port Badges */
-    .port-cloud {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 10px 0 16px;
-    }
-
-    .port-pill {
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
-      padding: 3px 8px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .port-pill span {
-      color: var(--text-muted);
-      font-size: 0.78rem;
-    }
-
-    /* Opt-out Action Button */
-    .btn-action {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--primary);
-      color: #ffffff !important;
-      text-decoration: none;
-      padding: 10px 18px;
-      border-radius: var(--radius-sm);
-      font-weight: 600;
-      font-size: 0.95rem;
-      margin-top: 10px;
-      transition: background 0.2s ease, transform 0.1s ease;
-    }
-
-    .btn-action:hover {
-      background: var(--primary-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn-action svg {
-      width: 18px;
-      height: 18px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2;
-    }
-
-    /* Copy snippet box */
-    .snippet-box {
-      position: relative;
-      background: var(--code-bg);
-      border: 1px solid var(--code-border);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      margin: 10px 0;
-      font-family: var(--font-mono);
-      font-size: 0.88rem;
-      color: var(--text);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      word-break: break-all;
-    }
-
-    .btn-copy {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 4px 8px;
-      font-size: 0.78rem;
-      cursor: pointer;
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      margin-left: 8px;
-      flex-shrink: 0;
-      font-family: var(--font);
-    }
-
-    .btn-copy:hover {
-      background: var(--surface-subtle);
-      border-color: var(--primary);
-    }
-
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--border);
-      padding-top: 24px;
-      margin-top: 36px;
-      font-size: 0.88rem;
-      color: var(--text-light);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    @media (max-width: 640px) {
-      h1 { font-size: 1.7rem; }
-      .lead { font-size: 1rem; }
-      .card { padding: 18px; }
-      .grid-2 { grid-template-columns: 1fr; }
-      td.key { width: 100%; display: block; padding-bottom: 2px; }
-      td { display: block; padding-top: 2px; }
-      tr { display: block; border-bottom: 1px solid var(--border); padding: 8px 0; }
-      tr:last-child { border-bottom: none; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exopsis Scanner: who is scanning you and how to opt out</title>
+<meta name="description" content="What the Exopsis scanner sends, what it stores, and how to exclude your network.">
+<meta name="author" content="Jemish Certbar">
+<script>
+// Apply the saved or system theme before the page is drawn, to avoid a flash.
+(function () {
+  var theme = null;
+  try { theme = localStorage.getItem('exopsis-theme'); } catch (error) {}
+  if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  document.documentElement.className = 'js';
+})();
+</script>
+<style>
+:root{--paper:#f6f8fb;--sheet:#fff;--ink:#132238;--muted:#52627a;--line:#d5dde9;--signal:#0b63ce;--signal-soft:#e5effc;--no:#a4470a;--wire:#101d31;--wire-ink:#dbe8ff}
+:root[data-theme=dark]{--paper:#0e1726;--sheet:#152136;--ink:#e6edf8;--muted:#9dafc9;--line:#2a3a56;--signal:#6aaeff;--signal-soft:#1b2f4d;--no:#f0a468;--wire:#081020;--wire-ink:#dbe8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--signal)}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+code,.ports{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.9em}
+code{overflow-wrap:anywhere}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);background:var(--sheet)}
+.brand{font-weight:700;color:var(--ink);text-decoration:none}
+button,.button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:6px;padding:7px 14px;text-decoration:none;display:inline-block}
+.button.primary{background:var(--signal);border-color:var(--signal);color:var(--sheet);font-weight:600}
+.page{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,48px);display:grid;grid-template-columns:190px minmax(0,1fr);gap:56px}
+nav{position:sticky;top:24px;align-self:start;padding-top:48px;display:flex;flex-direction:column;gap:6px;font-size:.93rem}
+nav a{color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--signal)}
+main{padding:48px 0 64px}
+h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;letter-spacing:-.02em;max-width:18ch}
+h2{font-size:1.55rem;line-height:1.25;margin-bottom:12px}
+h3{font-size:1.08rem;margin:24px 0 6px}
+p,li{max-width:72ch}
+ul,ol{padding-left:20px}
+li{margin:5px 0}
+.lead{font-size:1.15rem;color:var(--muted);margin:18px 0 22px}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+section{padding-top:56px;scroll-margin-top:16px}
+.probe{margin-top:20px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--sheet)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px;border-bottom:1px solid var(--line)}
+.tabs button[aria-pressed=true]{background:var(--signal-soft);border-color:var(--signal);font-weight:600}
+.panel{padding:18px 20px 20px}
+.panel h3{margin-top:0}
+.js .panel{display:none}
+.js .panel.on{display:block}
+.wire{display:block;background:var(--wire);color:var(--wire-ink);padding:14px 16px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}
+.named{font-weight:600;color:var(--signal)}
+.unnamed{font-weight:600;color:var(--no)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:8px}
+.two h3{padding-top:10px;border-top:3px solid var(--signal)}
+.two div+div h3{border-color:var(--no)}
+details{margin-top:18px}
+summary{cursor:pointer;font-weight:600;color:var(--signal)}
+.ports{margin-top:8px;color:var(--muted);line-height:2}
+footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+@media (max-width:760px){.page{grid-template-columns:minmax(0,1fr);gap:0}nav{position:static;flex-direction:row;flex-wrap:wrap;gap:4px 16px;padding-top:16px}main{padding-top:28px}.two{grid-template-columns:1fr;gap:0}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
+<header class="bar">
+  <a class="brand" href="#">Exopsis Scanner</a>
+  <button type="button" id="themeButton">Switch theme</button>
+</header>
+<div class="page">
+<nav aria-label="Sections">
+  <a href="#traffic">Identify the traffic</a>
+  <a href="#process">How a scan runs</a>
+  <a href="#limits">Limits</a>
+  <a href="#data">Stored data</a>
+  <a href="#excluded">Excluded ranges</a>
+  <a href="#opt-out">Opt out and contact</a>
+</nav>
+<main>
+  <h1>Did our scanner show up in your logs?</h1>
+  <p class="lead">Exopsis is a project by Jemish Certbar that shows organisations which of their systems are visible from the internet. Our scanner checks what any outside visitor could see. It does not log in or try to break in.</p>
+  <div class="actions">
+    <a class="button primary" href="mailto:CONTACT_EMAIL?subject=Scanner%20Opt-Out%20Request">Exclude my network</a>
+    <a class="button" href="#traffic">Identify the traffic</a>
+  </div>
 
-  <!-- Top Sticky Bar -->
-  <header class="top-bar">
-    <div class="top-container">
-      <a href="#" class="brand" aria-label="Exopsis Research Scanner Home">
-        <div class="brand-logo">E</div>
-        <span>Exopsis Scanner</span>
-      </a>
-      <div class="controls">
-        <div class="status-pill" title="Scanner status: Active low-rate research">
-          <span class="status-dot"></span>
-          <span>Phase 1 Discovery</span>
-        </div>
-        <button id="themeToggleBtn" class="theme-toggle" type="button" aria-label="Toggle light and dark mode">
-          <svg id="themeIcon" viewBox="0 0 24 24">
-            <!-- Default icon set dynamically by JS -->
-          </svg>
-          <span id="themeLabel">Theme</span>
-        </button>
-      </div>
+  <section id="traffic">
+    <h2>What did you see?</h2>
+    <p>Pick the kind of traffic to see exactly what we send.</p>
+    <div class="probe">
+      <div class="tabs"><button type="button" data-probe="ping" aria-pressed="true">Ping</button><button type="button" data-probe="tcp" aria-pressed="false">Port connection</button><button type="button" data-probe="syn" aria-pressed="false">Several SYNs</button><button type="button" data-probe="http" aria-pressed="false">Web request</button><button type="button" data-probe="ssh" aria-pressed="false">SSH</button><button type="button" data-probe="other" aria-pressed="false">TLS, SMB, mail</button></div>
+      <div class="panel on" id="probe-ping"><h3>ICMP echo request</h3><p class="named">Carries our name and this page address.</p><code class="wire">exopsis-scanner https://jemishcertbar.github.io/scanner-info/</code><p>An ordinary ping. The text above is inside the packet data. An address that does not answer is pinged at most 3 times in one run.</p></div><div class="panel" id="probe-tcp"><h3>TCP connect on a port</h3><p class="unnamed">Carries no identifying text. Email us the time and your IP address and we will check it.</p><code class="wire">SYN  →  SYN/ACK  →  ACK  →  connection closed</code><p>We open a connection to learn whether the port is open, then close it without sending any data. A refused port is not retried. A silent port is tried once more.</p></div><div class="panel" id="probe-syn"><h3>SYN packets for OS detection</h3><p class="unnamed">Carries no identifying text. Email us the time and your IP address and we will check it.</p><code class="wire">SYN → open port   (normally 6, at least 100 ms apart)</code><p>To estimate the operating system we send a few SYN packets to one open port of a live host and read how it replies. No data is sent.</p></div><div class="panel" id="probe-http"><h3>HTTP and HTTPS requests</h3><p class="named">Carries our name and this page address.</p><code class="wire">HEAD / HTTP/1.1
+User-Agent: exopsis-scanner (+https://jemishcertbar.github.io/scanner-info/)
+
+GET / HTTP/1.1
+User-Agent: exopsis-scanner (+https://jemishcertbar.github.io/scanner-info/)</code><p>On open web ports we read the response headers, then the front page (at most 256 KiB, up to 3 redirects on the same address). When an optional mode is switched on, we also ask for the favicon and a few well-known paths: at most 5 extra GET requests per web port.</p></div><div class="panel" id="probe-ssh"><h3>SSH identification</h3><p class="named">Carries our name and this page address.</p><code class="wire">SSH-2.0-exopsis_scanner (+https://jemishcertbar.github.io/scanner-info/)</code><p>We read your server's version line and, on a second connection, its public host key. We stop before any login, so no username or password is ever sent.</p></div><div class="panel" id="probe-other"><h3>TLS, SMB, FTP, SMTP and Telnet</h3><p class="unnamed">Carries no identifying text. Email us the time and your IP address and we will check it.</p><code class="wire">TLS 443, 465, 993, 995   handshake, no server name
+SMB 445                  one negotiate request
+FTP 21, SMTP 25, Telnet 23   we only listen</code><p>We read the certificate chain, the SMB protocol answer, or the greeting your server sends by itself. Optional checks for old TLS versions and SMBv1 add one or two connections.</p></div>
     </div>
-  </header>
+  </section>
 
-  <main>
-    <!-- Hero / Introduction -->
-    <header class="hero">
-      <div class="hero-meta">
-        <span class="tag">Network Measurement</span>
-        <span class="tag">Academic &amp; Independent Research</span>
-        <span class="tag">RFC Compliant</span>
-      </div>
-      <h1>Network Research Scanner Information</h1>
-      <p class="lead">
-        If you discovered this URL in your firewall logs, NetFlow exports, or network packet captures,
-        this page provides full transparency regarding our discovery scans, traffic signatures,
-        and instructions to immediately exclude your networks.
-      </p>
-    </header>
+  <section id="process">
+    <h2>How a scan runs</h2>
+    <ol>
+      <li><strong>Find live hosts and open ports.</strong> Ping and TCP connections, in a randomised order so one network is not walked address by address.</li>
+      <li><strong>Read services.</strong> Only on ports found open: 21, 22, 23, 25, 80, 443, 445, 465, 993, 995 and 8080.</li>
+      <li><strong>Estimate the operating system.</strong> A few SYN packets to one open port.</li>
+      <li><strong>Recognise web technology.</strong> The front page of web services.</li>
+      <li><strong>Add context from our own data.</strong> Location, network owner and possible known vulnerabilities. Your systems receive no traffic in this step.</li>
+    </ol>
+    <p>Scans may be repeated later, so that changes can be noticed.</p>
+    <details>
+      <summary>All 100 TCP ports checked by default</summary>
+      <p class="ports">21, 22, 23, 25, 53, 67, 68, 69, 80, 88, 109, 110, 111, 135, 137, 139, 143, 161, 210, 389, 443, 445, 465, 512, 513, 514, 515, 548, 554, 587, 631, 873, 993, 995, 1080, 1090, 1099, 1158, 1352, 1433, 1434, 1521, 1883, 2049, 2181, 2323, 2375, 3283, 3306, 3389, 4100, 4200, 4848, 5000, 5060, 5357, 5432, 5555, 5632, 5900, 5901, 5985, 6000, 6379, 6666, 6667, 7001, 7002, 7547, 7777, 8000, 8009, 8069, 8080, 8081, 8161, 8291, 8443, 8554, 8728, 8883, 8983, 9000, 9001, 9080, 9081, 9090, 9100, 9200, 9300, 10000, 11211, 12345, 27001, 27017, 37777, 49152, 50010, 50070, 62078</p>
+    </details>
+  </section>
 
-    <!-- At A Glance Summary Table -->
-    <section class="card">
-      <h2>
-        <span class="icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-        </span>
-        Quick Summary &amp; Overview
-      </h2>
-      <p>
-        This is an independent network measurement and protocol research project operated by <strong>Jemish Certbar</strong>.
-        The goal is mapping public IPv4 service accessibility, measuring Internet protocol adoption, and testing high-efficiency discovery algorithms.
-      </p>
+  <section id="limits">
+    <h2>Limits we keep</h2>
+    <div class="two">
+      <div><h3>What we do</h3><ul>
+        <li>Cap the packets and requests sent per second.</li>
+        <li>Remove excluded addresses before anything is sent.</li>
+        <li>Keep a stop switch that halts every scanner.</li>
+        <li>Clean text received from your servers before saving it.</li>
+      </ul></div>
+      <div><h3>What we never do</h3><ul>
+        <li>Log in, guess passwords or try default credentials.</li>
+        <li>Send exploits or test whether a flaw can be used.</li>
+        <li>Flood, spoof source addresses or amplify traffic.</li>
+        <li>Crawl your website beyond the requests described above.</li>
+      </ul></div>
+    </div>
+  </section>
 
-      <div class="table-responsive">
-        <table>
-          <tbody>
-            <tr>
-              <td class="key">Operator / Researcher</td>
-              <td><strong>Jemish Certbar</strong> (Individual Security Researcher &amp; Developer)</td>
-            </tr>
-            <tr>
-              <td class="key">Project Engine</td>
-              <td><strong>Exopsis Discovery Cycle</strong> (Go / Phase 1 Discovery Engine, v0.1.0)</td>
-            </tr>
-            <tr>
-              <td class="key">Active Probe Protocols</td>
-              <td><strong>ICMP Echo</strong> (Host Discovery Ping) &amp; <strong>TCP Connect</strong> (3-Way Handshake)</td>
-            </tr>
-            <tr>
-              <td class="key">Target Order</td>
-              <td><strong>Globally pseudo-randomized</strong> via Feistel permutation; no subnet flooding or sequential sweeps</td>
-            </tr>
-            <tr>
-              <td class="key">ICMP Payload Signature</td>
-              <td><code>exopsis-scanner https://jemishcertbar.github.io/scanner-info/</code></td>
-            </tr>
-            <tr>
-              <td class="key">Exclusions &amp; Opt-Out</td>
-              <td>Standard bogon ranges are permanently blocked; CIDR opt-outs are processed manually within <strong>48 hours</strong></td>
-            </tr>
-            <tr>
-              <td class="key">Contact &amp; Abuse Desk</td>
-              <td><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=jemishcertbar@gmail.com" target="_blank" rel="noopener">jemishcertbar@gmail.com</a></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+  <section id="data">
+    <h2>What we store</h2>
+    <p>Results are kept in a private database and are used in the Exopsis platform, where signed-in users can search them.</p>
+    <div class="scroll"><table><thead><tr><th>What we store</th><th>Details</th></tr></thead><tbody><tr><td>Hosts and ports</td><td>IP address, how it was found (ping or TCP), port state, scan time</td></tr><tr><td>Service answers</td><td>Greetings and HTTP headers (cookie values are removed), product and version, SSH and SMB facts</td></tr><tr><td>TLS certificates</td><td>The certificate chain your server sends, including the names listed in it</td></tr><tr><td>Web technologies</td><td>Software recognised from headers, cookie names, page title, meta tags and script addresses</td></tr><tr><td>DNS records</td><td>CNAME, MX, NS and TXT records of names found in certificates, asked from a DNS resolver</td></tr><tr><td>Estimates</td><td>Operating system guess, country and network owner (ASN, from IPinfo Lite data)</td></tr><tr><td>Possible vulnerabilities</td><td>Detected versions compared with the public NVD list. Nothing extra is sent to you for this.</td></tr></tbody></table></div>
+  </section>
 
-    <!-- Scanner Behavior: Does vs Does NOT Do -->
-    <section class="card">
-      <h2>
-        <span class="icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-        </span>
-        Safety Guarantee &amp; Scanning Policies
-      </h2>
-      <p>
-        The scanner is engineered from the ground up for minimal footprint and maximum courtesy.
-        It is designed strictly to observe service presence without testing security postures or generating load.
-      </p>
+  <section id="excluded">
+    <h2>Addresses we never scan</h2>
+    <p>810,812,672 IPv4 addresses (about 18.9% of all IPv4) are on our fixed blocklist. Networks that opt out are excluded on top of this.</p>
+    <details>
+      <summary>Show the excluded ranges</summary>
+      <div class="scroll"><table><thead><tr><th>Range</th><th>Why it is excluded</th></tr></thead><tbody><tr><td><code>0.0.0.0/8</code></td><td>Non-routable source addresses</td></tr><tr><td><code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code></td><td>Private networks</td></tr><tr><td><code>100.64.0.0/10</code></td><td>Carrier-grade NAT</td></tr><tr><td><code>127.0.0.0/8</code>, <code>169.254.0.0/16</code></td><td>Loopback and link-local</td></tr><tr><td><code>192.0.0.0/24</code>, <code>192.88.99.0/24</code>, <code>198.18.0.0/15</code></td><td>Protocol assignments, 6to4 relay, benchmarking</td></tr><tr><td><code>192.0.2.0/24</code>, <code>198.51.100.0/24</code>, <code>203.0.113.0/24</code></td><td>Documentation ranges</td></tr><tr><td><code>224.0.0.0/4</code>, <code>240.0.0.0/4</code>, <code>255.255.255.255/32</code></td><td>Multicast, reserved and broadcast</td></tr><tr><td><code>6.0.0.0/8</code>, <code>7.0.0.0/8</code>, <code>11.0.0.0/8</code>, <code>21.0.0.0/8</code>, <code>22.0.0.0/8</code>, <code>26.0.0.0/8</code>, <code>28.0.0.0/8</code>, <code>29.0.0.0/8</code>, <code>30.0.0.0/8</code>, <code>33.0.0.0/8</code>, <code>55.0.0.0/8</code>, <code>214.0.0.0/8</code>, <code>215.0.0.0/8</code></td><td>United States Department of Defense</td></tr></tbody></table></div>
+    </details>
+  </section>
 
-      <div class="grid-2">
-        <div class="feature-box positive">
-          <h4>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            What The Scanner DOES
-          </h4>
-          <ul>
-            <li><strong>ICMP Echo Probes:</strong> Sends standard ping packets carrying our identification URL.</li>
-            <li><strong>TCP Connect Handshake:</strong> Establishes a standard TCP handshake (SYN &rarr; SYN/ACK &rarr; ACK) and <strong>closes immediately</strong>.</li>
-            <li><strong>Port Status Classification:</strong> Records port status (<code>open</code>, <code>closed</code>, or <code>no_response</code>).</li>
-            <li><strong>Permuted IP Ordering:</strong> Randomizes targets so individual networks never experience sustained traffic bursts.</li>
-            <li><strong>Strict Exclusions:</strong> Drops all private, loopback, CGNAT, broadcast, and opted-out IP ranges prior to transmission.</li>
-          </ul>
-        </div>
+  <section id="opt-out">
+    <h2>Opt out and contact</h2>
+    <p>Anyone responsible for an IP address, range or autonomous system can ask to be excluded. No reason is needed.</p>
+    <ol>
+      <li>Email <strong id="mailAddress">CONTACT_EMAIL</strong> with the subject <code>Scanner Opt-Out Request</code>.</li>
+      <li>List the IP addresses or CIDR ranges, for example <code>203.0.113.0/24</code>.</li>
+      <li>Within 48 hours we add them to the exclusion list, delete their stored results and reply to confirm.</li>
+    </ol>
+    <div class="actions" style="margin-top:16px">
+      <a class="button primary" href="mailto:CONTACT_EMAIL?subject=Scanner%20Opt-Out%20Request">Write the opt-out email</a>
+      <button type="button" id="copyButton">Copy email address</button>
+    </div>
+    <h3>Abuse reports and questions</h3>
+    <p>If our traffic causes a problem or an alert, write to the same address with your IP address, the time and the time zone. We reply within 48 hours (India Standard Time, UTC+05:30) and stop scanning the affected network when a real problem is reported.</p>
+  </section>
 
-        <div class="feature-box negative">
-          <h4>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-            What The Scanner NEVER Does
-          </h4>
-          <ul>
-            <li><strong>No Exploits or Vulnerability Probing:</strong> Never sends exploit payloads, SQL injection tests, fuzz strings, or CVE checks.</li>
-            <li><strong>No Credential or Login Attempts:</strong> Never attempts to authenticate, test default passwords, or brute-force accounts.</li>
-            <li><strong>No Data Harvesting:</strong> Never scrapes websites, downloads files, or inspects application data.</li>
-            <li><strong>No Application Requests on TCP Discovery:</strong> No HTTP requests, TLS banner queries, or protocol negotiation during Phase 1 connect runs.</li>
-            <li><strong>No Denial-of-Service (DoS):</strong> No high-volume flooding, SYN spoofing, or amplification traffic.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
+  <footer>Operated by Jemish Certbar. Last updated 1 January 2027.</footer>
+</main>
+</div>
+<script>
+// Switch between the light and dark theme and remember the choice.
+document.getElementById('themeButton').addEventListener('click', function () {
+  var theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', theme);
+  try { localStorage.setItem('exopsis-theme', theme); } catch (error) {}
+});
 
-    <!-- How to Identify Scanner Traffic -->
-    <section class="card">
-      <h2>
-        <span class="icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-        </span>
-        How to Identify My Traffic in Your Logs
-      </h2>
-      <p>
-        Network engineers and SOC analysts can verify probe origin using the following protocol characteristics:
-      </p>
-
-      <h3>1. ICMP Echo (Ping) Traffic</h3>
-      <p>
-        Every ICMP Echo Request transmitted by our discovery scanner embeds our project signature inside the echo payload:
-      </p>
-      <div class="snippet-box">
-        <code id="icmpPayload">exopsis-scanner https://jemishcertbar.github.io/scanner-info/</code>
-        <button class="btn-copy" onclick="copyText('icmpPayload')">Copy Payload</button>
-      </div>
-      <p style="font-size:0.92rem;">
-        In Wireshark, <code>tcpdump</code>, or firewall packet captures, inspect the ICMP data field to find this exact string.
-        Furthermore, packet sequence and ID values are cryptographically keyed per IP address to discard rogue or spoofed responses.
-      </p>
-
-      <h3>2. TCP Port Discovery Traffic</h3>
-      <ul>
-        <li><strong>Method:</strong> Standard OS TCP Connect (no raw packet spoofing, valid source IP).</li>
-        <li><strong>Data Transferred:</strong> <strong>0 bytes</strong> of application data. Once the connection completes (<code>ESTABLISHED</code>), the socket is immediately closed.</li>
-        <li><strong>Connection Rate:</strong> Probes are spread across different destination subnets. A single target IP will only see an isolated connection attempt per scanned port.</li>
-        <li><strong>Refused Ports:</strong> If your system sends a TCP RST (port closed), it is considered final and <strong>never retried</strong>.</li>
-      </ul>
-    </section>
-
-    <!-- Blocklist & Excluded IP Ranges -->
-    <section class="card">
-      <h2>
-        <span class="icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
-        </span>
-        Blocklist &amp; Excluded IP Ranges
-      </h2>
-      <p>
-        Prior to any packet dispatch, all target addresses are verified against an extensive exclusion filter and blocklist.
-        In total, <strong>over 592 million IPv4 addresses</strong> (592,708,619 addresses, representing approximately <strong>13.8% of the entire IPv4 address space</strong>)
-        are permanently excluded from all scanning activities, ensuring private networks, critical routing infrastructure, and opted-out entities are never contacted:
-      </p>
-
-      <div class="table-responsive">
-        <table>
-          <thead>
-            <tr>
-              <th>Excluded Range / CIDR</th>
-              <th>Excluded IP Count</th>
-              <th>Allocation &amp; Purpose</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="key"><code>0.0.0.0/8</code></td>
-              <td>16,777,216</td>
-              <td>Non-routable source addresses (RFC 1122)</td>
-            </tr>
-            <tr>
-              <td class="key"><code>10.0.0.0/8</code></td>
-              <td>16,777,216</td>
-              <td>Private-Use Networks (RFC 1918)</td>
-            </tr>
-            <tr>
-              <td class="key"><code>100.64.0.0/10</code></td>
-              <td>4,194,304</td>
-              <td>Shared Address Space / Carrier-Grade NAT (RFC 6598)</td>
-            </tr>
-            <tr>
-              <td class="key"><code>127.0.0.0/8</code></td>
-              <td>16,777,216</td>
-              <td>Loopback &amp; Localhost (RFC 1122)</td>
-            </tr>
-            <tr>
-              <td class="key"><code>169.254.0.0/16</code></td>
-              <td>65,536</td>
-              <td>Link-Local (RFC 3927)</td>
-            </tr>
-            <tr>
-              <td class="key"><code>172.16.0.0/12</code></td>
-              <td>1,048,576</td>
-              <td>Private-Use Networks (RFC 1918)</td>
-            </tr>
-            <tr>
-              <td class="key"><code>192.0.0.0/24</code></td>
-              <td>256</td>
-              <td>IETF Protocol Assignments (RFC 6890)</td>
-            </tr>
-            <tr>
-              <td class="key"><code>192.0.2.0/24</code></td>
-              <td>256</td>
-              <td>Documentation TEST-NET-1 (RFC 5737)</td>
-            </tr>
-            <tr>
-              <td class="key"><code>192.88.99.0/24</code></td>
-              <td>256</td>
-              <td>6to4 Relay Anycast (RFC 3068)</td>
-            </tr>
-            <tr>
-              <td class="key"><code>192.168.0.0/16</code></td>
-              <td>65,536</td>
-              <td>Private-Use Networks (RFC 1918)</td>
-            </tr>
-            <tr>
-              <td class="key"><code>198.18.0.0/15</code></td>
-              <td>131,072</td>
-              <td>Benchmark Device Interconnect (RFC 2544)</td>
-            </tr>
-            <tr>
-              <td class="key"><code>198.51.100.0/24</code>, <code>203.0.113.0/24</code></td>
-              <td>512</td>
-              <td>Documentation TEST-NET-2 &amp; TEST-NET-3 (RFC 5737)</td>
-            </tr>
-            <tr>
-              <td class="key"><code>224.0.0.0/4</code></td>
-              <td>268,435,456</td>
-              <td>Multicast Addresses (RFC 5771 / Class D)</td>
-            </tr>
-            <tr>
-              <td class="key"><code>240.0.0.0/4</code> &amp; <code>255.255.255.255/32</code></td>
-              <td>268,435,457</td>
-              <td>Reserved for Future Use / Limited Broadcast (RFC 1112 / Class E)</td>
-            </tr>
-            <tr>
-              <td class="key">Opt-Out Requests (<code>optout.txt</code>)</td>
-              <td>Dynamic</td>
-              <td>Administrator-requested CIDR exclusions &amp; autonomous systems</td>
-            </tr>
-            <tr>
-              <td class="key"><strong>Total Excluded Space</strong></td>
-              <td><strong>592,708,619+ IPs</strong></td>
-              <td><strong>~13.8% of entire IPv4 address space permanently excluded</strong></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Target Permutation & Rate Control Architecture -->
-    <section class="card">
-      <h2>
-        <span class="icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-        </span>
-        Network Safety &amp; Rate Limiting Architecture
-      </h2>
-      <p>
-        To protect target infrastructure and avoid false positives on security monitoring systems, our master engine implements multi-layered safety controls:
-      </p>
-
-      <ul>
-        <li>
-          <strong>Keyed Pseudo-Random Permutation (Feistel Network with Cycle Walking):</strong>
-          Instead of scanning sequential blocks (e.g. <code>192.0.2.1</code> then <code>192.0.2.2</code>), target addresses are mathematically permuted across the entire IPv4 space. Any single autonomous system (AS) or subnet receives probes at long, randomized intervals.
-        </li>
-        <li>
-          <strong>Strict Token-Bucket Rate Limiter:</strong>
-          Packet generation is strictly bounded by a token-bucket rate limiter to prevent network congestion or flooding.
-        </li>
-        <li>
-          <strong>Connection Slot Limiting:</strong>
-          Simultaneous in-flight connections are bounded between 16 and 4,096 sockets to prevent local socket exhaustion or upstream router table degradation.
-        </li>
-        <li>
-          <strong>Immediate Signal Kill-Switch:</strong>
-          Scans monitor OS termination signals (<code>SIGINT</code>, <code>SIGTERM</code>) and checkpoint file status (<code>config/STOP</code>) to halt all packet dispatch immediately when signaled.
-        </li>
-      </ul>
-    </section>
-
-    <!-- Data Collection & Privacy Policy -->
-    <section class="card">
-      <h2>
-        <span class="icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-        </span>
-        Data Collection, Storage &amp; Privacy Policy
-      </h2>
-      <p>
-        We practice strict data minimization. Our database records only the bare minimum technical telemetry required for research:
-      </p>
-
-      <div class="table-responsive">
-        <table>
-          <thead>
-            <tr>
-              <th>Attribute</th>
-              <th>Policy &amp; Handling</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="key">Data Recorded</td>
-              <td>Target IP address, Reachability flag (<code>found_by_icmp</code>, <code>found_by_tcp</code>), Port number (if open), and Scan timestamp.</td>
-            </tr>
-            <tr>
-              <td class="key">Data NOT Recorded</td>
-              <td><strong>NO</strong> hostnames, user credentials, application payloads, server contents, personal data, or vulnerability status.</td>
-            </tr>
-            <tr>
-              <td class="key">Storage Location</td>
-              <td>Private PostgreSQL database hosted on dedicated private development infrastructure. Accessible exclusively by the project maintainer.</td>
-            </tr>
-            <tr>
-              <td class="key">Commercial Use</td>
-              <td><strong>Zero commercialization.</strong> Collected discovery data is never sold, licensed, leased, or shared with commercial third parties.</td>
-            </tr>
-            <tr>
-              <td class="key">Data Deletion</td>
-              <td>All historical records associated with an IP address or CIDR range are manually deleted from the database by the maintainer upon processing an opt-out request.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Opt-Out Section -->
-    <section class="card" id="opt-out">
-      <h2>
-        <span class="icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
-        </span>
-        Network Exclusion &amp; Permanent Opt-Out
-      </h2>
-      <p>
-        We fully respect the autonomy of network operators. If you manage an IP address, block, or Autonomous System and do not wish to be included in our research scans, you may request permanent exclusion at any time.
-      </p>
-
-      <div class="callout callout-info">
-        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-        <div>
-          <strong>Manual Verification &amp; Processing:</strong> Every opt-out request is reviewed and handled manually by the maintainer. Your requested CIDR block is entered into our master <code>config/optout.txt</code> exclusion list, and any prior historical telemetry is manually purged from our database within <strong>48 hours</strong>.
-        </div>
-      </div>
-
-      <h3>How to Request an Opt-Out:</h3>
-      <ol>
-        <li>Send an email to <strong><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=jemishcertbar@gmail.com&amp;su=Scanner%20Opt-Out%20Request" target="_blank" rel="noopener">jemishcertbar@gmail.com</a></strong> with the subject <code>Scanner Opt-Out Request</code>.</li>
-        <li>Specify the exact IP address(es) or CIDR block(s) you wish to exclude (for example, <code>198.51.100.0/24</code> or <code>203.0.113.45</code>).</li>
-        <li>We will add your ranges to our master <code>config/optout.txt</code> blocklist and manually delete any historical records from the database within <strong>48 hours</strong>, confirming by reply.</li>
-        <li>Once your range is manually registered in our blocklist, it is permanently dropped before target generation. No packets will ever be dispatched to those addresses in future discovery cycles.</li>
-      </ol>
-
-      <div style="margin-top: 18px;">
-        <a class="btn-action" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=jemishcertbar@gmail.com&amp;su=Scanner%20Opt-Out%20Request&amp;body=Hello%20Jemish,%0D%0A%0D%0APlease%20exclude%20the%20following%20IP%20address(es)%20or%20CIDR%20blocks%20from%20all%20future%20scanner%20runs:%0D%0A-%20[Insert%20IP%20or%20CIDR%20ranges%20here]%0D%0A%0D%0AThank%20you." target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-          Send Opt-Out Email (Pre-filled)
-        </a>
-      </div>
-    </section>
-
-    <!-- Contact & Abuse Desk -->
-    <section class="card">
-      <h2>
-        <span class="icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-        </span>
-        Contact &amp; Abuse Reporting
-      </h2>
-      <p>
-        If our traffic is causing an issue on your firewall, triggering false alarms, or if you have questions regarding the methodology or codebase, please contact the project maintainer directly:
-      </p>
-
-      <div class="table-responsive">
-        <table>
-          <tbody>
-            <tr>
-              <td class="key">Direct Email</td>
-              <td><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=jemishcertbar@gmail.com" target="_blank" rel="noopener">jemishcertbar@gmail.com</a></td>
-            </tr>
-            <tr>
-              <td class="key">Response Time</td>
-              <td>Within <strong>48 hours</strong> (Indian Standard Time, UTC+05:30)</td>
-            </tr>
-            <tr>
-              <td class="key">Immediate Action</td>
-              <td>If a legitimate operational problem is reported, scanning against the impacted network will be halted immediately upon notice.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Footer -->
-    <footer>
-      <div>
-        <strong>Exopsis Network Research Project</strong> &bull; Operated by Jemish Certbar
-      </div>
-      <div>
-        Last Codebase Sync: <strong>04-Nov-2026</strong> (Phase 1 Master)
-      </div>
-    </footer>
-  </main>
-
-  <script>
-    // Theme toggle functionality
-    const themeToggleBtn = document.getElementById('themeToggleBtn');
-    const themeIcon = document.getElementById('themeIcon');
-    const themeLabel = document.getElementById('themeLabel');
-
-    const sunIcon = `<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>`;
-    const moonIcon = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
-
-    function updateThemeUI(theme) {
-      if (theme === 'dark') {
-        themeIcon.innerHTML = sunIcon;
-        themeLabel.textContent = 'Light Mode';
-        themeToggleBtn.setAttribute('title', 'Switch to light mode');
-      } else {
-        themeIcon.innerHTML = moonIcon;
-        themeLabel.textContent = 'Dark Mode';
-        themeToggleBtn.setAttribute('title', 'Switch to dark mode');
-      }
-    }
-
-    // Initialize UI based on current theme
-    const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
-    updateThemeUI(currentTheme);
-
-    themeToggleBtn.addEventListener('click', function() {
-      const activeTheme = document.documentElement.getAttribute('data-theme');
-      const targetTheme = activeTheme === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', targetTheme);
-      localStorage.setItem('exopsis-theme', targetTheme);
-      updateThemeUI(targetTheme);
+// Show the panel that belongs to the clicked traffic type.
+document.querySelectorAll('[data-probe]').forEach(function (tab) {
+  tab.addEventListener('click', function () {
+    document.querySelectorAll('[data-probe]').forEach(function (other) {
+      other.setAttribute('aria-pressed', String(other === tab));
+      document.getElementById('probe-' + other.dataset.probe).classList.toggle('on', other === tab);
     });
+  });
+});
 
-    // Helper for clipboard copying
-    function copyText(elementId) {
-      const el = document.getElementById(elementId);
-      if (!el) return;
-      const text = el.innerText || el.textContent;
-      navigator.clipboard.writeText(text).then(function() {
-        const btn = event.currentTarget || event.target;
-        const originalText = btn.textContent;
-        btn.textContent = 'Copied!';
-        setTimeout(function() {
-          btn.textContent = originalText;
-        }, 2000);
-      }).catch(function(err) {
-        console.error('Clipboard copy failed: ', err);
-      });
-    }
-  </script>
+// Copy the contact address, and say so if the browser refuses.
+document.getElementById('copyButton').addEventListener('click', function (event) {
+  var button = event.currentTarget;
+  navigator.clipboard.writeText(document.getElementById('mailAddress').textContent)
+    .then(function () { button.textContent = 'Address copied'; })
+    .catch(function () { button.textContent = 'Copy failed, select it above'; });
+});
+</script>
 </body>
 </html>
